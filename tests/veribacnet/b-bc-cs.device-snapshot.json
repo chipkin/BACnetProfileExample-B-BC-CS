@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-26T02:26:03.803Z",
+  "capturedAt": "2026-12-26T03:13:30.486Z",
   "target": {
     "address": "127.0.0.2",
     "port": 47853,
@@ -521,9 +521,9 @@
                   {
                     "tag": "time",
                     "value": {
-                      "hour": 19,
-                      "minute": 25,
-                      "second": 59,
+                      "hour": 20,
+                      "minute": 13,
+                      "second": 26,
                       "hundredths": 0
                     }
                   }
@@ -955,7 +955,7 @@
           "status": "ok",
           "value": {
             "tag": "unsignedInt",
-            "value": 2000
+            "value": 10000
           }
         },
         "applicationSoftwareVersion": {
@@ -1010,10 +1010,10 @@
           "value": {
             "tag": "time",
             "value": {
-              "hour": 19,
-              "minute": 26,
-              "second": 7,
-              "hundredths": 45
+              "hour": 20,
+              "minute": 13,
+              "second": 34,
+              "hundredths": 17
             }
           }
         },
@@ -1506,10 +1506,10 @@
               {
                 "tag": "time",
                 "value": {
-                  "hour": 19,
-                  "minute": 25,
-                  "second": 59,
-                  "hundredths": 82
+                  "hour": 20,
+                  "minute": 13,
+                  "second": 26,
+                  "hundredths": 89
                 }
               }
             ]
@@ -1950,14 +1950,7 @@
                   "tag": "address",
                   "value": {
                     "networkNumber": 0,
-                    "macAddress": [
-                      127,
-                      255,
-                      255,
-                      255,
-                      186,
-                      237
-                    ]
+                    "macAddress": []
                   }
                 },
                 "processIdentifier": {
@@ -2560,9 +2553,9 @@
               {
                 "tag": "time",
                 "value": {
-                  "hour": 19,
-                  "minute": 25,
-                  "second": 59,
+                  "hour": 20,
+                  "minute": 13,
+                  "second": 26,
                   "hundredths": 0
                 }
               }
@@ -2586,9 +2579,9 @@
               {
                 "tag": "time",
                 "value": {
-                  "hour": 19,
-                  "minute": 35,
-                  "second": 59,
+                  "hour": 20,
+                  "minute": 23,
+                  "second": 26,
                   "hundredths": 0
                 }
               }
@@ -3185,7 +3178,7 @@
     }
   ],
   "errors": [],
-  "durationMs": 3940,
+  "durationMs": 3960,
   "maxApduLengthAccepted": 1476,
   "segmentationSupported": "both",
   "servicesSupported": [

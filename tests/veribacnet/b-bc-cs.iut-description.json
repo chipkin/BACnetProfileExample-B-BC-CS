@@ -118,7 +118,7 @@
     "source": "operator"
   },
   "discovered": {
-    "capturedAt": "2026-12-26T02:26:03.803Z",
+    "capturedAt": "2026-12-26T03:13:30.486Z",
     "readDeviceProperties": {
       "applicationSoftwareVersion": "1.0.0",
       "firmwareRevision": "6.4.0",
@@ -388,10 +388,10 @@
                 {
                   "tag": "time",
                   "value": {
-                    "hour": 19,
+                    "hour": 20,
                     "hundredths": 0,
-                    "minute": 25,
-                    "second": 59
+                    "minute": 13,
+                    "second": 26
                   }
                 }
               ]
@@ -674,7 +674,7 @@
         },
         "apduTimeout": {
           "tag": "unsignedInt",
-          "value": 2000
+          "value": 10000
         },
         "applicationSoftwareVersion": {
           "tag": "characterString",
@@ -755,10 +755,10 @@
         "localTime": {
           "tag": "time",
           "value": {
-            "hour": 19,
-            "hundredths": 45,
-            "minute": 26,
-            "second": 7
+            "hour": 20,
+            "hundredths": 17,
+            "minute": 13,
+            "second": 34
           }
         },
         "maxApduLengthAccepted": {
@@ -981,10 +981,10 @@
             {
               "tag": "time",
               "value": {
-                "hour": 19,
-                "hundredths": 82,
-                "minute": 25,
-                "second": 59
+                "hour": 20,
+                "hundredths": 89,
+                "minute": 13,
+                "second": 26
               }
             }
           ]
@@ -1226,14 +1226,7 @@
               "recipient": {
                 "tag": "address",
                 "value": {
-                  "macAddress": [
-                    127,
-                    255,
-                    255,
-                    255,
-                    186,
-                    237
-                  ],
+                  "macAddress": [],
                   "networkNumber": 0
                 }
               },
@@ -1685,10 +1678,10 @@
             {
               "tag": "time",
               "value": {
-                "hour": 19,
+                "hour": 20,
                 "hundredths": 0,
-                "minute": 25,
-                "second": 59
+                "minute": 13,
+                "second": 26
               }
             }
           ]
@@ -1717,10 +1710,10 @@
             {
               "tag": "time",
               "value": {
-                "hour": 19,
+                "hour": 20,
                 "hundredths": 0,
-                "minute": 35,
-                "second": 59
+                "minute": 23,
+                "second": 26
               }
             }
           ]
@@ -2050,9 +2043,9 @@
       "productName": "user-entered",
       "specialFunctionality": "derived"
     },
-    "generatedAt": "2026-12-26T02:26:10.138Z",
-    "modelReviewedAgainst": "2026-12-26T02:26:03.803Z",
-    "snapshotCapturedAt": "2026-12-26T02:26:03.803Z",
+    "generatedAt": "2026-12-26T03:13:35.550Z",
+    "modelReviewedAgainst": "2026-12-26T03:13:30.486Z",
+    "snapshotCapturedAt": "2026-12-26T03:13:30.486Z",
     "testPoints": 13
   },
   "testDatabase": {
