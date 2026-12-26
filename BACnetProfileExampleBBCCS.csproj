@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Build and run (after you put the licensed package file in packages/ - see README.md):
+      dotnet run -c Release
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Also runs on a computer that has only a later .NET. -->
+    <RollForward>Major</RollForward>
+    <AssemblyName>BACnetProfileExampleBBCCS</AssemblyName>
+    <Version>1.0.0</Version>
+    <RootNamespace>BACnetProfileExampleBBCCS</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The callbacks of the stack's lower layer have pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The CAS BACnet Stack for .NET: a licensed product, not in this repository. nuget.config
+         looks for it in packages/. -->
+    <PackageReference Include="Chipkin.CASBACnetStack" Version="6.4.0" />
+  </ItemGroup>
+
+  <!-- Without the package, say so before NuGet's own "unable to find package" (NU1101). -->
+  <Target Name="SayThatTheStackIsMissing" BeforeTargets="CollectPackageReferences"
+          Condition="'@(StackPackageFile)' == '' and !Exists('$(NuGetPackageRoot)chipkin.casbacnetstack')">
+    <Warning Text="This example cannot run without the CAS BACnet Stack library.%0A%0A  Missing package: Chipkin.CASBACnetStack%0A  Looked in:       $(MSBuildProjectDirectory)/packages%0A%0AThe CAS BACnet Stack is a commercially licensed (paid) library from Chipkin.%0AIt is not included in this repository, so the example cannot start without it.%0A%0A  - To license the CAS BACnet Stack: https://store.chipkin.com/contact-us%0A  - Licensed customers: copy the package file (.nupkg) that Chipkin sent you%0A    into the folder packages/ (see README.md)." />
+  </Target>
+  <ItemGroup>
+    <StackPackageFile Include="packages/Chipkin.CASBACnetStack.*.nupkg" />
+  </ItemGroup>
+
+</Project>

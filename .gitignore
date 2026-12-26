@@ -1,0 +1,17 @@
+bin/
+obj/
+*.user
+*.log
+__pycache__/
+
+# The CAS BACnet Stack is a separately licensed product: never commit it here, under any name.
+*.nupkg
+*.dll
+*.so
+*.so.*
+*.dylib
+*.lib
+*.a
+*.exp
+*.pdb
+*.node
