@@ -378,13 +378,9 @@ namespace BACnetProfileExampleBBCCS
                 const byte everyDay = 0x7F;
                 const uint process = 1;
                 const bool confirmed = false;
-                byte[] everyone = device.BroadcastAddress.Link;
-                Call(() =>
-                {
-                    fixed (byte* address = everyone)
-                        return Stack.BACnetStack_AddRecipientToNotificationClass(instance, 1, everyDay, 0, 0, 0, 0, 23, 59, 59, 99, process, confirmed,
-                            true, true, true, false, 0, true, 0, address, (uint)everyone.Length);
-                });
+                // Network 0 and no address: a broadcast on this network.
+                Call(() => Stack.BACnetStack_AddRecipientToNotificationClass(instance, 1, everyDay, 0, 0, 0, 0, 23, 59, 59, 99, process, confirmed,
+                    true, true, true, false, 0, true, 0, null, 0));
                 Call(() => Stack.BACnetStack_SetPropertyWritable(instance, NOTIFICATION_CLASS, 1, (uint)P.RecipientList, true));
                 Call(() => Stack.BACnetStack_SetAlarmsAndEventsForObjectEnabled(instance, ANALOG_VALUE, 1, 1, NOTIFY_ALARM, true, false, true, true, true));
                 const uint delay = 0; // seconds that Diamond must be outside before it is an alarm
@@ -480,20 +476,21 @@ namespace BACnetProfileExampleBBCCS
                 ObjectId humidity = (ObjectType.AnalogInput, 1);
                 for (int polls = 1; !Restart.IsSet; polls++)
                 {
+                    using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(1)); // the longest wait for the other device
                     try
                     {
                         if (polls % 2 == 1) // both ways, to show them; a product needs only the second
                         {
-                            double value = device.Read<double>(PEER_INSTANCE, humidity);
+                            double value = device.ReadAsync<double>(PEER_INSTANCE, humidity, cancellationToken: limit.Token).GetAwaiter().GetResult();
                             if (diamond.Reliability != Reliability.UnreliableOther)
                                 SetDiamond(value, Reliability.NoFaultDetected);
                         }
                         else
                         {
-                            IReadOnlyList<object> answers = device.ReadMany(PEER_INSTANCE, new[]
+                            IReadOnlyList<object> answers = device.ReadManyAsync(PEER_INSTANCE, new[]
                             {
                                 new PropertyReference(humidity, P.PresentValue), new PropertyReference(humidity, P.StatusFlags)
-                            });
+                            }, cancellationToken: limit.Token).GetAwaiter().GetResult();
                             if (answers[0] is BACnetException problem)
                                 throw problem;
                             if (new StatusFlags(answers[1] as bool[]).Fault) // the other device distrusts its own sensor
@@ -502,7 +499,7 @@ namespace BACnetProfileExampleBBCCS
                                 SetDiamond(Convert.ToDouble(answers[0]), Reliability.NoFaultDetected);
                         }
                     }
-                    catch (RequestTimeoutException) // not found, or silent
+                    catch (Exception problem) when (problem is RequestTimeoutException || problem is OperationCanceledException) // not found, or silent
                     {
                         SetDiamond(diamond.Value, Reliability.CommunicationFailure);
                     }
@@ -548,7 +545,6 @@ namespace BACnetProfileExampleBBCCS
                 Address = CASExampleHelper.ParseTextArg(args, "--address", null),
                 Port = CASExampleHelper.ParsePortArg(args, 47808),
                 Password = CASExampleHelper.ParseTextArg(args, "--dcc-password", DEFAULT_DCC_PASSWORD),
-                RequestTimeout = TimeSpan.FromSeconds(1), // for reading the other device
                 RequestRetries = 1
             };
             if (options.Password == DEFAULT_DCC_PASSWORD)
