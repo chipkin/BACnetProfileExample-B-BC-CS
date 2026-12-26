@@ -135,6 +135,11 @@ namespace BACnetProfileExampleBBCCS
 
             public DateTime Now => UtcNow.ToLocalTime();
 
+            /// <summary>Minutes from local standard time to UTC: positive west of Greenwich. Summer time is not in it.</summary>
+            public static int UtcOffset => -(int)TimeZoneInfo.Local.BaseUtcOffset.TotalMinutes;
+
+            public bool SummerTime => TimeZoneInfo.Local.IsDaylightSavingTime(Now);
+
             /// <summary>The stack calls this with the new local time, for both synchronisation services.</summary>
             public bool Set(uint instance, byte year, byte month, byte day, byte weekday, byte hour, byte minute, byte second, byte hundredths)
             {
@@ -286,7 +291,6 @@ namespace BACnetProfileExampleBBCCS
                 device.AddBinaryOutput(1, "Fuchsia", onChange: ShowChange);
                 device.AddMultiStateOutput(1, "Indigo", STATES, onChange: ShowChange);
                 diamond = device.AddAnalogValue(1, "Diamond", EngineeringUnits.Percent, 50.0);
-                diamond.Reliability = Reliability.CommunicationFailure; // nothing has been read yet
                 device.Serve((ObjectType.NetworkPort, 1), P.ObjectName, "Vermilion");
             }
 
@@ -326,8 +330,13 @@ namespace BACnetProfileExampleBBCCS
                 });
                 Call(() => Stack.BACnetStack_SetPropertyEnabled(instance, DEVICE, instance, (uint)P.LocalDate, true));
                 Call(() => Stack.BACnetStack_SetPropertyEnabled(instance, DEVICE, instance, (uint)P.LocalTime, true));
+                Call(() => Stack.BACnetStack_SetPropertyEnabled(instance, DEVICE, instance, (uint)P.UtcOffset, true));
+                Call(() => Stack.BACnetStack_SetPropertyEnabled(instance, DEVICE, instance, (uint)P.DaylightSavingsStatus, true));
                 device.Serve((ObjectType.Device, instance), P.LocalDate, () => clock.Now);
                 device.Serve((ObjectType.Device, instance), P.LocalTime, () => clock.Now);
+                // The stack makes local time from these two: for time stamps, logs, schedules and UTCTimeSynchronization.
+                device.Serve((ObjectType.Device, instance), P.UtcOffset, () => Clock.UtcOffset);
+                device.Serve((ObjectType.Device, instance), P.DaylightSavingsStatus, () => clock.SummerTime);
             }
 
             /// <summary>An operator has seen an alarm. The stack keeps the acknowledgement; this only says whether there is such an alarm.</summary>
@@ -381,6 +390,8 @@ namespace BACnetProfileExampleBBCCS
                 const uint delay = 0; // seconds that Diamond must be outside before it is an alarm
                 Call(() => Stack.BACnetStack_SetIntrinsicOutOfRangeAlgorithm(instance, ANALOG_VALUE, 1, LOW_LIMIT, HIGH_LIMIT, DEADBAND,
                     true, true, delay, false, 0, true));
+                // Nothing has been read yet. Set this after the alarm: the stack then sees the fault, and Event_State follows.
+                diamond.Reliability = Reliability.CommunicationFailure;
             }
 
             // --- Schedule and calendar (SCHED-E-B) -----------------------------------
@@ -440,14 +451,15 @@ namespace BACnetProfileExampleBBCCS
                 // Lilac records Bronze for ten minutes from now. Set the time before the interval.
                 Call(() => Stack.BACnetStack_AddTrendLogObject(instance, 1, ANALOG_INPUT, 1, (uint)P.PresentValue, false, 0, LOG_SIZE, false, 0));
                 Name(TREND_LOG, "Lilac");
-                DateTime start = clock.UtcNow, stop = start.AddMinutes(10); // this device serves no UTC_Offset: UTC
+                DateTime start = clock.Now, stop = start.AddMinutes(10);
                 Call(() => Stack.BACnetStack_SetTrendLogStartStopTime(instance, TREND_LOG, 1,
                     (byte)start.Hour, (byte)start.Minute, (byte)start.Second, 0, (byte)(start.Year - 1900), (byte)start.Month, (byte)start.Day, ANY,
                     (byte)stop.Hour, (byte)stop.Minute, (byte)stop.Second, 0, (byte)(stop.Year - 1900), (byte)stop.Month, (byte)stop.Day, ANY));
-                Call(() => Stack.BACnetStack_SetTrendLogTypeToPolled(instance, TREND_LOG, 1, true, false, LOG_INTERVAL));
                 // It tells Crimson's recipients after every LOG_NOTIFY_EVERY records, so that they can fetch them with ReadRange.
                 Call(() => Stack.BACnetStack_SetAlarmsAndEventsForObjectEnabled(instance, TREND_LOG, 1, 1, NOTIFY_EVENT, true, false, true, true, true));
                 Call(() => Stack.BACnetStack_SetIntrinsicBufferReadyAlgorithm(instance, TREND_LOG, 1, LOG_NOTIFY_EVERY, 0, true));
+                // Start logging last: a record written before the line above would shift the count of the notifications.
+                Call(() => Stack.BACnetStack_SetTrendLogTypeToPolled(instance, TREND_LOG, 1, true, false, LOG_INTERVAL));
 
                 // Magenta records three values together.
                 Call(() => Stack.BACnetStack_AddTrendLogMultipleObject(instance, 1, LOG_SIZE));
